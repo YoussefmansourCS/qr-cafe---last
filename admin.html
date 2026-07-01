@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR-cafe — Menu Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --espresso: #2B1B17;
+      --espresso-light: #3D2A24;
+      --caramel: #8B5E3C;
+      --caramel-light: #A67B5B;
+      --cream: #F5EDE4;
+      --latte: #F8F5F0;
+      --white: #FFFFFF;
+      --accent: #C4956A;
+      --accent-hover: #B0845A;
+      --text: #2B1B17;
+      --text-light: #5C4A42;
+      --text-muted: #8B7B6E;
+      --text-faint: #B5A89A;
+      --border: #E8DDD2;
+      --border-light: #F0E8E0;
+      --surface: #FDFBF8;
+      --danger: #C45C5C;
+      --danger-hover: #B04A4A;
+      --success: #5B8C5A;
+      --shadow: 0 4px 12px rgba(43,27,23,0.08);
+      --shadow-lg: 0 8px 24px rgba(43,27,23,0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-full: 999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--latte);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Login Screen */
+    .login-screen {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--espresso) 0%, var(--espresso-light) 100%);
+      padding: 20px;
+    }
+    .login-screen.active {
+      display: flex;
+    }
+    .login-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 40px 32px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+    .login-logo {
+      width: 48px;
+      height: 48px;
+      color: var(--caramel);
+      margin: 0 auto 16px;
+    }
+    .login-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      color: var(--espresso);
+      margin-bottom: 4px;
+    }
+    .login-subtitle {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+    .login-form-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    .login-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .login-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--surface);
+      transition: all 0.2s;
+    }
+    .login-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(196,149,106,0.15);
+    }
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: var(--espresso);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+      box-shadow: 0 2px 8px rgba(196,149,106,0.3);
+    }
+    .login-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(196,149,106,0.4);
+    }
+    .login-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .login-error {
+      color: var(--danger);
+      font-size: 0.875rem;
+      margin-top: 12px;
+      display: none;
+      padding: 8px 12px;
+      background: rgba(196,92,92,0.08);
+      border-radius: var(--radius-sm);
+    }
+    .login-error.show {
+      display: block;
+    }
+    .login-hint {
+      font-size: 0.75rem;
+      color: var(--text-faint);
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    /* Header */
+    .header {
+      background: var(--espresso);
+      padding: 24px 32px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-lg);
+    }
+    .header.active {
+      display: flex;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-brand svg {
+      width: 32px; height: 32px;
+      color: var(--cream);
+    }
+    .header-brand h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--cream);
+      font-weight: 600;
+    }
+    .header-brand span {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-left: 8px;
+      padding: 4px 10px;
+      border: 1px solid rgba(196,168,130,0.3);
+      border-radius: var(--radius-full);
+    }
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-user-email {
+      font-size: 0.8rem;
+      color: var(--text-faint);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-full);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      letter-spacing: 0.02em;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--espresso);
+      box-shadow: 0 2px 8px rgba(196,149,106,0.3);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(196,149,106,0.4);
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 1.5px solid var(--caramel);
+      color: var(--caramel);
+    }
+    .btn-secondary:hover {
+      background: rgba(139,94,60,0.08);
+    }
+    .btn-danger {
+      background: transparent;
+      border: 1.5px solid var(--danger);
+      color: var(--danger);
+      padding: 8px 16px;
+      font-size: 0.8rem;
+    }
+    .btn-danger:hover {
+      background: var(--danger);
+      color: var(--white);
+    }
+    .btn-sm {
+      padding: 6px 14px;
+      font-size: 0.8rem;
+    }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(245,237,228,0.2);
+      color: var(--cream);
+      padding: 6px 14px;
+      font-size: 0.8rem;
+    }
+    .btn-ghost:hover {
+      background: rgba(245,237,228,0.1);
+    }
+
+    /* Main Layout */
+    .main {
+      display: none;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px;
+    }
+    .main.active {
+      display: block;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 24px;
+      background: var(--white);
+      padding: 6px;
+      border-radius: var(--radius-full);
+      width: fit-content;
+      box-shadow: var(--shadow);
+    }
+    .tab {
+      padding: 10px 24px;
+      border-radius: var(--radius-full);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      background: var(--espresso);
+      color: var(--cream);
+      font-weight: 600;
+    }
+    .tab:hover:not(.active) {
+      color: var(--text);
+    }
+
+    /* Panel */
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    /* Item Card */
+    .item-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .item-card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+    .item-card-image {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+    .item-card-image-placeholder {
+      width: 100%;
+      height: 180px;
+      background: linear-gradient(135deg, var(--cream) 0%, var(--border) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-faint);
+      font-size: 0.875rem;
+    }
+    .item-card-body {
+      padding: 16px;
+    }
+    .item-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .item-card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--espresso);
+      line-height: 1.3;
+    }
+    .item-card-price {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--caramel);
+      white-space: nowrap;
+    }
+    .item-card-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .item-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .item-card-category {
+      display: inline-block;
+      padding: 4px 10px;
+      background: var(--surface);
+      border-radius: var(--radius-full);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--caramel);
+    }
+    .item-card-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .item-card-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .item-card-btn-edit {
+      background: var(--surface);
+      color: var(--caramel);
+    }
+    .item-card-btn-edit:hover {
+      background: var(--cream);
+    }
+    .item-card-btn-delete {
+      background: rgba(196,92,92,0.08);
+      color: var(--danger);
+    }
+    .item-card-btn-delete:hover {
+      background: var(--danger);
+      color: var(--white);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(43,27,23,0.6);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal {
+      background: var(--white);
+      border-radius: var(--radius);
+      width: 90%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.3s ease;
+    }
+    .modal-overlay.open .modal {
+      transform: translateY(0) scale(1);
+    }
+    .modal-header {
+      padding: 24px 24px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--espresso);
+    }
+    .modal-close {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-full);
+      border: none;
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .modal-close:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+    .modal-body {
+      padding: 20px 24px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+      transition: all 0.2s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(196,149,106,0.15);
+    }
+    .form-textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Image Upload */
+    .image-upload {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--surface);
+      position: relative;
+    }
+    .image-upload:hover {
+      border-color: var(--accent);
+      background: rgba(196,149,106,0.05);
+    }
+    .image-upload.has-image {
+      border-style: solid;
+      border-color: var(--accent);
+      padding: 0;
+      overflow: hidden;
+    }
+    .image-upload input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .image-upload-preview {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      display: block;
+    }
+    .image-upload-text {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+    .image-upload-text svg {
+      width: 32px; height: 32px;
+      margin-bottom: 8px;
+      color: var(--text-faint);
+    }
+    .image-upload-hint {
+      font-size: 0.75rem;
+      color: var(--text-faint);
+      margin-top: 4px;
+    }
+    .image-url-input {
+      margin-top: 8px;
+    }
+
+    /* Dietary Tags */
+    .dietary-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .dietary-tag {
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--border);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--white);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .dietary-tag.active {
+      background: var(--espresso);
+      border-color: var(--espresso);
+      color: var(--cream);
+    }
+    .dietary-tag:hover:not(.active) {
+      border-color: var(--caramel);
+      color: var(--caramel);
+    }
+
+    /* Modal Footer */
+    .modal-footer {
+      padding: 0 24px 24px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--espresso);
+      color: var(--cream);
+      padding: 14px 28px;
+      border-radius: var(--radius-full);
+      font-weight: 500;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: all 0.4s ease;
+      z-index: 2000;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state svg {
+      width: 64px; height: 64px;
+      color: var(--border);
+      margin-bottom: 16px;
+    }
+    .empty-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    /* Cafe Info Panel */
+    .cafe-form {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 24px;
+      border: 1px solid var(--border-light);
+      max-width: 600px;
+    }
+    .cafe-form .form-group {
+      margin-bottom: 20px;
+    }
+
+    /* Instructions Banner */
+    .instructions {
+      background: linear-gradient(135deg, var(--espresso) 0%, var(--espresso-light) 100%);
+      color: var(--cream);
+      padding: 20px 24px;
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+    .instructions h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+    .instructions ol {
+      margin-left: 20px;
+      margin-top: 8px;
+    }
+    .instructions li {
+      margin-bottom: 4px;
+      opacity: 0.9;
+    }
+    .instructions code {
+      background: rgba(196,149,106,0.2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+
+    /* Connection Status */
+    .connection-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .connection-status.connected {
+      background: rgba(91, 140, 90, 0.15);
+      color: #5B8C5A;
+    }
+    .connection-status.disconnected {
+      background: rgba(196, 92, 92, 0.15);
+      color: #C45C5C;
+    }
+    .connection-status.connecting {
+      background: rgba(196, 149, 106, 0.15);
+      color: var(--caramel);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    .connection-status.connected .status-dot {
+      background: #5B8C5A;
+    }
+    .connection-status.disconnected .status-dot {
+      background: #C45C5C;
+      animation: none;
+    }
+    .connection-status.connecting .status-dot {
+      background: var(--caramel);
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header { padding: 16px 20px; flex-wrap: wrap; gap: 12px; }
+      .header-brand h1 { font-size: 1.2rem; }
+      .main { padding: 20px; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+      .modal { width: 95%; }
+      .login-card { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div class="login-screen active" id="loginScreen">
+    <div class="login-card">
+      <svg class="login-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+        <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+        <line x1="6" y1="1" x2="6" y2="4"/>
+        <line x1="10" y1="1" x2="10" y2="4"/>
+        <line x1="14" y1="1" x2="14" y2="4"/>
+      </svg>
+      <h2 class="login-title">QR-cafe</h2>
+      <p class="login-subtitle">Admin Panel — Sign in to manage your menu</p>
+
+      <div class="login-form-group">
+        <label class="login-label">Email Address</label>
+        <input type="email" id="loginEmail" class="login-input" placeholder="Your Email" autocomplete="off">
+      </div>
+      <div class="login-form-group">
+        <label class="login-label">Password</label>
+        <input type="password" id="loginPassword" class="login-input" placeholder="••••••••" autocomplete="off">
+      </div>
+
+      <button class="login-btn" id="loginBtn" onclick="login()">Sign In</button>
+      <p class="login-error" id="loginError"></p>
+
+      <p class="login-hint">Secure access for authorized staff only</p>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header" id="header">
+    <div class="header-brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+        <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+        <line x1="6" y1="1" x2="6" y2="4"/>
+        <line x1="10" y1="1" x2="10" y2="4"/>
+        <line x1="14" y1="1" x2="14" y2="4"/>
+      </svg>
+      <h1>QR-cafe <span>Admin</span></h1>
+      <span id="connectionStatus" class="connection-status connecting">
+        <span class="status-dot"></span> Connecting...
+      </span>
+    </div>
+    <div class="header-actions">
+      <div class="header-user">
+        <span class="header-user-email" id="userEmail"></span>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="previewMenu()">👁 Preview Menu</button>
+      <button class="btn btn-primary" onclick="saveToFirebase()">💾 Save to Firebase</button>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main" id="main">
+    <!-- Instructions -->
+    <div class="instructions">
+      <h3>📋 Firebase Admin Panel</h3>
+      <ol>
+        <li>Add, edit, or delete items below using the form</li>
+        <li>For images: paste an image URL, or upload an image (it will be converted to base64)</li>
+        <li>Click <strong>"Save to Firebase"</strong> — changes are saved instantly to the cloud</li>
+        <li>The customer menu (<code>index.html</code>) will automatically load the latest data</li>
+        <li>No need to download or replace any files!</li>
+      </ol>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('menu')">☕ Menu Items</button>
+      <button class="tab" onclick="switchTab('cafe')">🏪 Cafe Info</button>
+    </div>
+
+    <!-- Menu Items Panel -->
+    <div class="panel active" id="panel-menu">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2 style="font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--espresso);">Menu Items</h2>
+        <button class="btn btn-primary" onclick="openModal()">+ Add New Item</button>
+      </div>
+      <div class="cards-grid" id="itemsGrid">
+        <!-- Items rendered here -->
+      </div>
+    </div>
+
+    <!-- Cafe Info Panel -->
+    <div class="panel" id="panel-cafe">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2 style="font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--espresso);">Cafe Information</h2>
+        <button class="btn btn-primary" onclick="saveToFirebase()">💾 Save to Firebase</button>
+      </div>
+      <div class="cafe-form" id="cafeForm">
+        <!-- Cafe form rendered here -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Menu Item</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editId" value="">
+
+        <!-- Image Upload -->
+        <div class="form-group">
+          <label class="form-label">Item Image</label>
+          <div class="image-upload" id="imageUpload" onclick="document.getElementById('imageFile').click()">
+            <input type="file" id="imageFile" accept="image/*" onchange="handleImageUpload(event)">
+            <div class="image-upload-text" id="uploadText">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <div>Click to upload image</div>
+              <div class="image-upload-hint">or paste URL below</div>
+            </div>
+            <img id="imagePreview" class="image-upload-preview" style="display:none;">
+          </div>
+          <input type="text" id="imageUrl" class="form-input image-url-input" placeholder="https://example.com/image.jpg" oninput="updateImagePreview(this.value)">
+        </div>
+
+        <!-- Name & Price -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Item Name *</label>
+            <input type="text" id="itemName" class="form-input" placeholder="e.g. Vanilla Latte" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Price ($) *</label>
+            <input type="number" id="itemPrice" class="form-input" step="0.25" min="0" placeholder="5.00" required>
+          </div>
+        </div>
+
+        <!-- Category & Badge -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select id="itemCategory" class="form-select" required>
+              <!-- Options rendered by JS -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Badge (optional)</label>
+            <input type="text" id="itemBadge" class="form-input" placeholder="e.g. Popular, Signature">
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea id="itemDescription" class="form-textarea" placeholder="Describe the item..." required></textarea>
+        </div>
+
+        <!-- Dietary -->
+        <div class="form-group">
+          <label class="form-label">Dietary Tags</label>
+          <div class="dietary-tags" id="dietaryTags">
+            <button type="button" class="dietary-tag" data-value="vegan" onclick="toggleDietary(this)">🌿 Vegan</button>
+            <button type="button" class="dietary-tag" data-value="vegetarian" onclick="toggleDietary(this)">🥬 Vegetarian</button>
+            <button type="button" class="dietary-tag" data-value="gluten-free" onclick="toggleDietary(this)">🌾 Gluten-Free</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveItem()">Save Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Firebase SDK (Modern Modular v9+) -->
+  <script type="module">
+    // Import Firebase functions
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    // Your Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyAPTl0O8RInKA-Ay3mPXGcn_svhN7Cb-lw",
+      authDomain: "velvet-bean-menu.firebaseapp.com",
+      databaseURL: "https://velvet-bean-menu-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "velvet-bean-menu",
+      storageBucket: "velvet-bean-menu.firebasestorage.app",
+      messagingSenderId: "532419910346",
+      appId: "1:532419910346:web:5ede28015ef0bf2d18f233"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+    const auth = getAuth(app);
+    const menuRef = ref(database, 'menuData');
+
+    // ============================================
+    // AUTH STATE
+    // ============================================
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        // User is logged in
+        document.getElementById('loginScreen').classList.remove('active');
+        document.getElementById('header').classList.add('active');
+        document.getElementById('main').classList.add('active');
+        document.getElementById('userEmail').textContent = user.email;
+        loadData();
+      } else {
+        // User is logged out
+        document.getElementById('loginScreen').classList.add('active');
+        document.getElementById('header').classList.remove('active');
+        document.getElementById('main').classList.remove('active');
+        document.getElementById('userEmail').textContent = '';
+      }
+    });
+
+    // ============================================
+    // LOGIN / LOGOUT
+    // ============================================
+    window.login = async function() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('loginBtn');
+      const errorEl = document.getElementById('loginError');
+
+      if (!email || !password) {
+        errorEl.textContent = 'Please enter both email and password';
+        errorEl.classList.add('show');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      errorEl.classList.remove('show');
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        // Auth state listener will handle UI transition
+      } catch (err) {
+        let message = 'Login failed';
+        if (err.code === 'auth/invalid-credential') message = 'Invalid email or password';
+        else if (err.code === 'auth/user-not-found') message = 'No account found with this email';
+        else if (err.code === 'auth/wrong-password') message = 'Incorrect password';
+        else if (err.code === 'auth/invalid-email') message = 'Invalid email format';
+        else if (err.code === 'auth/too-many-requests') message = 'Too many attempts. Try again later.';
+        else message = err.message;
+
+        errorEl.textContent = message;
+        errorEl.classList.add('show');
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    };
+
+    window.logout = async function() {
+      try {
+        await signOut(auth);
+        showToast('Logged out successfully');
+      } catch (err) {
+        showToast('Error logging out: ' + err.message, 'error');
+      }
+    };
+
+    // Enter key to login
+    document.getElementById('loginPassword').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') login();
+    });
+
+    // ============================================
+    // DATA
+    // ============================================
+    let menuData = null;
+    let editingId = null;
+    let selectedDietary = [];
+    let uploadedImageBase64 = null;
+
+    // ============================================
+    // CONNECTION STATUS
+    // ============================================
+    function updateConnectionStatus(status, text) {
+      const el = document.getElementById('connectionStatus');
+      el.className = 'connection-status ' + status;
+      el.innerHTML = `<span class="status-dot"></span> ${text}`;
+    }
+
+    // ============================================
+    // LOAD DATA FROM FIREBASE
+    // ============================================
+    async function loadData() {
+      updateConnectionStatus('connecting', 'Connecting...');
+      try {
+        const snapshot = await get(menuRef);
+        if (snapshot.exists()) {
+          menuData = snapshot.val();
+          updateConnectionStatus('connected', 'Firebase Connected');
+        } else {
+          // Fallback: try local file
+          const response = await fetch('menu-data-clean.json?v=' + Date.now());
+          if (!response.ok) throw new Error('Failed to load');
+          menuData = await response.json();
+          // Save to Firebase
+          await set(menuRef, menuData);
+          updateConnectionStatus('connected', 'Firebase Connected');
+        }
+        renderItems();
+        renderCafeForm();
+        renderCategoryOptions();
+        showToast('✅ Connected to Firebase!');
+      } catch (err) {
+        updateConnectionStatus('disconnected', 'Connection Failed');
+        showToast('Error loading data: ' + err.message, 'error');
+        console.error(err);
+      }
+    }
+
+    // ============================================
+    // RENDER ITEMS
+    // ============================================
+    function renderItems() {
+      const grid = document.getElementById('itemsGrid');
+      const items = menuData.menuItems;
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+              <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+            </svg>
+            <h3>No items yet</h3>
+            <p>Click "Add New Item" to get started</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const catName = menuData.categories.find(c => c.id === item.category)?.name || item.category;
+        const imageHtml = item.image
+          ? `<img src="${item.image}" class="item-card-image" alt="${item.name}" loading="lazy">`
+          : `<div class="item-card-image-placeholder">No Image</div>`;
+
+        return `
+          <div class="item-card" data-id="${item.id}">
+            ${imageHtml}
+            <div class="item-card-body">
+              <div class="item-card-header">
+                <div class="item-card-name">${item.name}</div>
+                <div class="item-card-price">$${item.price.toFixed(2)}</div>
+              </div>
+              <div class="item-card-desc">${item.description}</div>
+              <div class="item-card-meta">
+                <span class="item-card-category">${catName}</span>
+                <div class="item-card-actions">
+                  <button class="item-card-btn item-card-btn-edit" onclick="editItem(${item.id})">Edit</button>
+                  <button class="item-card-btn item-card-btn-delete" onclick="deleteItem(${item.id})">Delete</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ============================================
+    // RENDER CAFE FORM
+    // ============================================
+    function renderCafeForm() {
+      const cafe = menuData.cafe;
+      const container = document.getElementById('cafeForm');
+      container.innerHTML = `
+        <div class="form-group">
+          <label class="form-label">Cafe Name</label>
+          <input type="text" id="cafeName" class="form-input" value="${cafe.name}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Slogan</label>
+          <input type="text" id="cafeSlogan" class="form-input" value="${cafe.slogan}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tagline</label>
+          <input type="text" id="cafeTagline" class="form-input" value="${cafe.tagline}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Address</label>
+          <input type="text" id="cafeAddress" class="form-input" value="${cafe.address}">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input type="text" id="cafePhone" class="form-input" value="${cafe.phone}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="text" id="cafeEmail" class="form-input" value="${cafe.email}">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Established Year</label>
+          <input type="text" id="cafeEstablished" class="form-input" value="${cafe.established}">
+        </div>
+      `;
+    }
+
+    // ============================================
+    // RENDER CATEGORY OPTIONS
+    // ============================================
+    function renderCategoryOptions() {
+      const select = document.getElementById('itemCategory');
+      select.innerHTML = menuData.categories.map(c =>
+        `<option value="${c.id}">${c.name}</option>`
+      ).join('');
+    }
+
+    // ============================================
+    // MODAL
+    // ============================================
+    window.openModal = function(itemId = null) {
+      editingId = itemId;
+      selectedDietary = [];
+      uploadedImageBase64 = null;
+
+      const overlay = document.getElementById('modalOverlay');
+      const title = document.getElementById('modalTitle');
+      const upload = document.getElementById('imageUpload');
+      const preview = document.getElementById('imagePreview');
+      const text = document.getElementById('uploadText');
+
+      // Reset form
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemPrice').value = '';
+      document.getElementById('itemBadge').value = '';
+      document.getElementById('itemDescription').value = '';
+      document.getElementById('imageUrl').value = '';
+      document.getElementById('editId').value = '';
+
+      upload.classList.remove('has-image');
+      preview.style.display = 'none';
+      text.style.display = 'block';
+
+      // Reset dietary tags
+      document.querySelectorAll('.dietary-tag').forEach(tag => tag.classList.remove('active'));
+
+      if (itemId) {
+        const item = menuData.menuItems.find(i => i.id === itemId);
+        if (item) {
+          title.textContent = 'Edit Item';
+          document.getElementById('itemName').value = item.name;
+          document.getElementById('itemPrice').value = item.price;
+          document.getElementById('itemCategory').value = item.category;
+          document.getElementById('itemBadge').value = item.badge || '';
+          document.getElementById('itemDescription').value = item.description;
+          document.getElementById('editId').value = item.id;
+
+          // Image
+          if (item.image) {
+            document.getElementById('imageUrl').value = item.image;
+            updateImagePreview(item.image);
+          }
+
+          // Dietary
+          if (item.dietary) {
+            selectedDietary = [...item.dietary];
+            item.dietary.forEach(d => {
+              const tag = document.querySelector(`.dietary-tag[data-value="${d}"]`);
+              if (tag) tag.classList.add('active');
+            });
+          }
+        }
+      } else {
+        title.textContent = 'Add Menu Item';
+      }
+
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    window.closeModal = function() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+      editingId = null;
+    }
+
+    window.closeModalOnOverlay = function(e) {
+      if (e.target === document.getElementById('modalOverlay')) {
+        closeModal();
+      }
+    }
+
+    // ============================================
+    // IMAGE HANDLING
+    // ============================================
+    window.handleImageUpload = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedImageBase64 = e.target.result;
+        document.getElementById('imageUrl').value = uploadedImageBase64;
+        updateImagePreview(uploadedImageBase64);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.updateImagePreview = function(url) {
+      const upload = document.getElementById('imageUpload');
+      const preview = document.getElementById('imagePreview');
+      const text = document.getElementById('uploadText');
+
+      if (url && url.trim()) {
+        preview.src = url;
+        preview.style.display = 'block';
+        text.style.display = 'none';
+        upload.classList.add('has-image');
+      } else {
+        preview.style.display = 'none';
+        text.style.display = 'block';
+        upload.classList.remove('has-image');
+      }
+    }
+
+    // ============================================
+    // DIETARY TAGS
+    // ============================================
+    window.toggleDietary = function(btn) {
+      const value = btn.dataset.value;
+      btn.classList.toggle('active');
+
+      if (btn.classList.contains('active')) {
+        if (!selectedDietary.includes(value)) selectedDietary.push(value);
+      } else {
+        selectedDietary = selectedDietary.filter(d => d !== value);
+      }
+    }
+
+    // ============================================
+    // SAVE ITEM
+    // ============================================
+    window.saveItem = function() {
+      const name = document.getElementById('itemName').value.trim();
+      const price = parseFloat(document.getElementById('itemPrice').value);
+      const category = document.getElementById('itemCategory').value;
+      const badge = document.getElementById('itemBadge').value.trim() || null;
+      const description = document.getElementById('itemDescription').value.trim();
+      const image = document.getElementById('imageUrl').value.trim() || null;
+      const existingId = document.getElementById('editId').value;
+
+      if (!name || isNaN(price) || !description) {
+        showToast('Please fill in all required fields', 'error');
+        return;
+      }
+
+      const itemData = {
+        id: existingId ? parseInt(existingId) : Date.now(),
+        name,
+        description,
+        price,
+        category,
+        image,
+        badge,
+        dietary: selectedDietary.length > 0 ? selectedDietary : []
+      };
+
+      if (existingId) {
+        // Update existing
+        const index = menuData.menuItems.findIndex(i => i.id === parseInt(existingId));
+        if (index !== -1) {
+          menuData.menuItems[index] = itemData;
+        }
+      } else {
+        // Add new
+        menuData.menuItems.push(itemData);
+      }
+
+      renderItems();
+      closeModal();
+      showToast(existingId ? 'Item updated!' : 'Item added!');
+    }
+
+    // ============================================
+    // EDIT / DELETE
+    // ============================================
+    window.editItem = function(id) {
+      openModal(id);
+    }
+
+    window.deleteItem = function(id) {
+      if (confirm('Are you sure you want to delete this item?')) {
+        menuData.menuItems = menuData.menuItems.filter(i => i.id !== id);
+        renderItems();
+        showToast('Item deleted');
+      }
+    }
+
+    // ============================================
+    // SAVE TO FIREBASE
+    // ============================================
+    window.saveToFirebase = async function() {
+      // Check if user is authenticated
+      if (!auth.currentUser) {
+        showToast('You must be logged in to save changes', 'error');
+        return;
+      }
+
+      // Update cafe info from form
+      if (document.getElementById('cafeName')) {
+        menuData.cafe.name = document.getElementById('cafeName').value;
+        menuData.cafe.slogan = document.getElementById('cafeSlogan').value;
+        menuData.cafe.tagline = document.getElementById('cafeTagline').value;
+        menuData.cafe.address = document.getElementById('cafeAddress').value;
+        menuData.cafe.phone = document.getElementById('cafePhone').value;
+        menuData.cafe.email = document.getElementById('cafeEmail').value;
+        menuData.cafe.established = document.getElementById('cafeEstablished').value;
+      }
+
+      updateConnectionStatus('connecting', 'Saving...');
+      try {
+        await set(menuRef, menuData);
+        updateConnectionStatus('connected', 'Firebase Connected');
+        showToast('✅ Saved to Firebase! Changes are live instantly.');
+      } catch (err) {
+        updateConnectionStatus('disconnected', 'Save Failed');
+        showToast('Error saving to Firebase: ' + err.message, 'error');
+        console.error(err);
+      }
+    }
+
+    // ============================================
+    // TABS
+    // ============================================
+    window.switchTab = function(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('panel-' + tab).classList.add('active');
+    }
+
+    // ============================================
+    // PREVIEW
+    // ============================================
+    window.previewMenu = function() {
+      window.open('index.html', '_blank');
+    }
+
+    // ============================================
+    // TOAST
+    // ============================================
+    window.showToast = function(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast ' + type;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    // ============================================
+    // KEYBOARD
+    // ============================================
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
